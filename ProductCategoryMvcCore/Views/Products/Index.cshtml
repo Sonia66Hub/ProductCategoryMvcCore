@@ -1,0 +1,93 @@
+﻿@model IEnumerable<Product>
+
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h1>Index</h1>
+
+<p>
+    <button id="btnCreate" class="btn btn-primary" asp-action="Create">Create New</button>
+</p>
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.ProductId)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ProductName)
+            </th>           
+            <th>
+                Image
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ProductCategory.ProductCategoryName)
+            </th>
+         
+           
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody id="product-list-body">
+        @foreach (var item in Model)
+        {
+            <tr data-product-id="@item.ProductId">
+                <td>
+                    @Html.DisplayFor(modelItem => item.ProductId)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.ProductName)
+                </td>
+               
+                <td>
+                    <img src="~/images/@item.ImageUrl" width="60" height="60" class="rounded" />
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.ProductCategory.ProductCategoryName)
+                </td>
+             
+               
+                <td>
+                    <a class="btn btn-primary btn-sm edit-btn" href="@Url.Action("EditPartial", "Products", new { id = item.ProductId })">Edit</a> |
+
+                    @Html.ActionLink("Delete", "Delete", new { id = item.ProductId }, new { @class = "btn btn-danger" })
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+<div id="modalContainer">
+</div>
+@section scripts {
+    <script>
+        $(document).ready(function () {
+
+            $("#btnCreate").click(function () {
+                $.get('@Url.Action("CreatePartial", "Products")', function (data) {
+                    $("#modalContainer").html('<div class="modal fade show" style="display:block;" aria-modal="true" role="dialog"><div class="modal-dialog modal-lg"><div class="modal-content">' + data + '</div></div></div><div class="modal-backdrop fade show"></div>');
+                    attachModalEventListeners();
+                });
+            });
+
+             $('#product-list-body').on('click', '.edit-btn', function (e) {
+                e.preventDefault();
+                var editUrl = $(this).attr('href');
+
+                $.get(editUrl, function (data) {
+                    $("#modalContainer").html('<div class="modal fade show" style="display:block;" aria-modal="true" role="dialog"><div class="modal-dialog modal-lg"><div class="modal-content">' + data + '</div></div></div><div class="modal-backdrop fade show"></div>');
+                    attachModalEventListeners("Edit", $(e.currentTarget).closest('tr').data('product-id'));
+                });
+            });
+
+            function attachModalEventListeners(action = "Create", productId = null) {
+                $(document).off("click", ".modal-backdrop, .modal .btn-secondary").on("click", ".modal-backdrop, .modal .btn-secondary", function () {
+                    $("#modalContainer").empty();
+                });
+
+
+            }
+        });
+    </script>
+}

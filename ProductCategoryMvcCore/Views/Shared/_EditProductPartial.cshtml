@@ -1,0 +1,62 @@
+﻿@model ProductViewModel
+<link href="~/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
+<div class="modal-header">
+    <h5 class="modal-title">Add New Product</h5>
+</div>
+<div class="modal-body">
+    @using (Html.BeginForm("EditProduct", "ProductS", FormMethod.Post, new { id = "editProductForm", enctype = "multipart/form-data" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        <div class="row">
+            <input type="hidden" name="ProductId" value="@Model.ProductId" />
+            <input type="hidden" name="OldImageUrl" value="@Model.ImageUrl" />
+            <div class="col-md-7">
+                <h4> Product Information</h4>
+                <div asp-validation-summary="All" class="text-danger"></div>
+
+                <div class="form-group">
+                    <label asp-for="ProductName"></label>
+                    <input asp-for="ProductName" class="form-control" />
+                    <span asp-validation-for="ProductName" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="ProductCategoryId"></label>
+                    <select asp-for="ProductCategoryId" class="form-control" asp-items="@(new SelectList(Model.ProductCategorys, "ProductCategoryId", "ProductCategoryName"))">
+                        <option value="">-- Select Course --</option>
+                    </select>
+                    <span asp-validation-for="ProductCategoryId" class="text-danger"></span>
+                </div>
+
+              
+                <div class="form-group mb-2">
+                    <img id="imageFile" src="~/images/@Model.ImageUrl" width="60" height="60" class="rounded" /><br />
+                    @Html.LabelFor(model => model.ProfileFile, htmlAttributes: new { @class = "control-label col-md-3" })
+                    <input onchange="readUrl(this)" type="file" name="ProfileFile" id="ProfileFile" class="invisible" />
+                </div>
+            </div>
+          
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-success">Create Product</button>
+        </div>
+    }
+
+</div>
+<script src="~/Scripts/jquery-3.7.1.min.js"></script>
+<script>
+    function readUrl(i) {
+        if (i.files && i.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                $("#imageFile").attr('src', e.target.result)
+            }
+            reader.readAsDataURL(i.files[0]);
+        }
+    }
+   
+   
+</script>
+
